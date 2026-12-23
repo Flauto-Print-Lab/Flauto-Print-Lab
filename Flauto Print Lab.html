@@ -1,0 +1,3056 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Flauto Print Lab — Successful Prints &amp; What Worked</title>
+  <meta name="description" content="Personal 3D-printing gallery and tuning notebook for tracking successful prints and what made them come out clean." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flauto Print Lab" />
+  <meta id="meta-theme-color" name="theme-color" content="#101214" />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101214'/%3E%3Cpath d='M22 14h20v16l-8 12h-4l-8-12V14z' fill='none' stroke='%23f59e0b' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M16 48h32' stroke='%23f59e0b' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Fonts (graceful system fallbacks when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & THEMING
+    ===================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-contrast: #0b0d0f;
+
+      /* Dark Workshop (Default) */
+      --bg: #101214;
+      --bg-elevated: #181b1f;
+      --bg-input: #131619;
+      --bg-hover: #1f2329;
+      --bg-glass: rgba(16, 18, 20, 0.86);
+      --border: #2a2f36;
+      --border-strong: #3a414b;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-faint: #6b7280;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-full: 9999px;
+      --header-h: 64px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f5f5f2;
+      --bg-elevated: #ffffff;
+      --bg-input: #f8f8f6;
+      --bg-hover: #efefeb;
+      --bg-glass: rgba(245, 245, 242, 0.88);
+      --border: #e2e2dc;
+      --border-strong: #cfcfc7;
+      --text: #14171a;
+      --text-muted: #555e67;
+      --text-faint: #848d97;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 24px 56px rgba(15, 23, 42, 0.16);
+    }
+
+    /* Reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    /* =====================================================================
+       HEADER
+    ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: var(--header-h);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-text { min-width: 0; }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-subtitle {
+      font-size: 11.5px;
+      color: var(--text-faint);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Sync status pill */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .sync-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      flex-shrink: 0;
+    }
+    .sync-pill[data-state="synced"] .sync-dot { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
+    .sync-pill[data-state="syncing"] .sync-dot { background: var(--accent); animation: pulse 1.1s infinite; }
+    .sync-pill[data-state="error"] .sync-dot { background: var(--danger); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13px;
+      line-height: 1;
+      transition: all 0.16s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: transparent;
+    }
+    .btn-ghost:hover { background: var(--bg-hover); color: var(--text); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+    .btn-icon:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; gap: 5px; }
+
+    /* =====================================================================
+       MAIN CONTAINER & CONTROLS
+    ===================================================================== */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+
+    /* Sample banner */
+    .sample-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+    .sample-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .sample-banner-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-faint);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 34px 10px 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .search-input::placeholder { color: var(--text-faint); }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-faint);
+    }
+    .search-clear:hover { color: var(--text); background: var(--bg-hover); }
+
+    .sort-select {
+      padding: 9.5px 30px 9.5px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      outline: none;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+
+    /* Filter chips strip */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .filter-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 600;
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 2px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .stat-badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       GALLERY GRID
+    ===================================================================== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (min-width: 500px) {
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    }
+    @media (min-width: 860px) {
+      .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    }
+    @media (min-width: 1180px) {
+      .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    }
+
+    .print-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .print-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+    .card-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .print-card:hover .card-media img { transform: scale(1.03); }
+
+    .card-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .mat-pill {
+      pointer-events: auto;
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      background: rgba(16, 18, 20, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .fav-btn {
+      pointer-events: auto;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(16, 18, 20, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d1d5db;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .fav-btn:hover { transform: scale(1.1); color: #fff; }
+    .fav-btn.is-fav { color: var(--accent); background: rgba(16, 18, 20, 0.88); }
+
+    .compare-badge {
+      position: absolute;
+      bottom: 9px;
+      left: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(16, 18, 20, 0.8);
+      backdrop-filter: blur(6px);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 10.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sample-tag {
+      position: absolute;
+      bottom: 9px;
+      right: 10px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: var(--text);
+      margin: 0;
+    }
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-faint);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .card-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+    .tiny-chip {
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .tiny-chip.more { color: var(--accent); border-color: var(--accent-soft); }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+    }
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+    .empty-state h3 { margin: 0 0 6px; font-size: 16px; }
+    .empty-state p { margin: 0 0 18px; color: var(--text-muted); max-width: 360px; margin-inline: auto; font-size: 13px; }
+
+    /* Floating mobile FAB */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 35;
+      height: 52px;
+      padding: 0 18px;
+      border-radius: var(--radius-full);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-weight: 700;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    @media (max-width: 640px) {
+      .fab { display: inline-flex; }
+      .header-snap-btn { display: none; }
+      .brand-subtitle { font-size: 10.5px; }
+      .sync-pill .sync-label { display: none; }
+      .sync-pill { padding: 7px 9px; }
+    }
+
+    /* =====================================================================
+       MODALS
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 8, 10, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(10px) scale(0.985);
+      transition: transform 0.2s ease;
+    }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+    .modal-lg { max-width: 820px; }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .modal {
+        max-height: 94vh;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+      }
+    }
+
+    /* Form Controls */
+    .form-section { margin-bottom: 18px; }
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.01em;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .form-textarea { resize: vertical; min-height: 84px; line-height: 1.5; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 600px) {
+      .form-grid-specs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 500px) {
+      .form-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Photo dropzone */
+    .photo-slot {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      padding: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .photo-slot.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .photo-preview-wrap {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #0a0c0e;
+      aspect-ratio: 4 / 3;
+      max-height: 240px;
+      width: 100%;
+      margin-bottom: 10px;
+      display: grid;
+      place-items: center;
+    }
+    .photo-preview-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(16, 18, 20, 0.8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .photo-size-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .photo-size-badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .photo-size-badge.danger { background: var(--danger-soft); color: var(--danger); }
+    .photo-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .photo-btn-row .btn { padding: 10px 12px; width: 100%; }
+
+    /* Chip pickers */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .select-chip {
+      padding: 6px 11px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.14s ease;
+    }
+    .select-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .select-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .custom-chip-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      max-width: 280px;
+    }
+
+    /* Finish quality rating */
+    .rating-row { display: flex; align-items: center; gap: 5px; }
+    .rate-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-faint);
+      display: grid;
+      place-items: center;
+      transition: all 0.14s ease;
+    }
+    .rate-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Quick layer height buttons */
+    .quick-vals {
+      display: flex;
+      gap: 4px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+    .quick-val-btn {
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .quick-val-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* =====================================================================
+       DETAIL VIEW & COMPARISON SLIDER
+    ===================================================================== */
+    .seg-control {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .detail-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 460px;
+      background: #0a0c0e;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .detail-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .compare-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .compare-after-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .compare-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .compare-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: 2px solid #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .compare-label {
+      position: absolute;
+      bottom: 10px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(16, 18, 20, 0.8);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .compare-label.left { left: 10px; }
+    .compare-label.right { right: 10px; }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .spec-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+    .spec-key {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-faint);
+      margin-bottom: 2px;
+    }
+    .spec-val {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .lab-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .lab-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .lab-notes {
+      margin: 0;
+      color: var(--text);
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+    .link-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .link-text {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Settings sections */
+    .settings-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .settings-card h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .settings-card p {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .swatch-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .swatch-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease;
+    }
+    .swatch-btn:hover { transform: scale(1.08); }
+    .swatch-btn.active { border-color: var(--text); }
+    .swatch-dot { width: 24px; height: 24px; border-radius: 50%; }
+
+    .code-snippet {
+      background: #0b0d0f;
+      color: #d1d5db;
+      border: 1px solid #2a2f36;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+    details summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 420px);
+      align-items: center;
+    }
+    .toast {
+      pointer-events: auto;
+      background: #181b1f;
+      color: #f3f4f6;
+      border: 1px solid #3a414b;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease;
+    }
+    html[data-theme="light"] .toast {
+      background: #14171a;
+      color: #ffffff;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       HEADER
+  ===================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- Minimalist Print Nozzle laying a crisp horizontal layer line -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M8 3.5h8v6.2L13.1 15h-2.2L8 9.7V3.5z" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.5 6.8h5" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M4.5 18.5h15" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M7.5 21h9" stroke="var(--border-strong)" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 id="header-title" class="brand-title">Flauto Print Lab</h1>
+          </div>
+          <div id="header-subtitle" class="brand-subtitle">Successful Prints &amp; What Worked</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="sync-status-btn" class="sync-pill" data-state="local" title="Cloud Sync Settings">
+          <span class="sync-dot"></span>
+          <span id="sync-status-label" class="sync-label">Local</span>
+        </button>
+
+        <button id="theme-toggle-btn" class="btn-icon" title="Toggle Dark / Light theme" aria-label="Toggle theme">
+          <svg id="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="settings-open-btn" class="btn-icon" title="Settings &amp; Cloud Sync" aria-label="Open Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <button id="header-snap-btn" class="btn btn-primary header-snap-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>Snap Print</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT
+  ===================================================================== -->
+  <main class="container">
+    <!-- Dismissible sample banner -->
+    <div id="sample-banner" class="sample-banner hidden">
+      <div class="sample-banner-text">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path>
+        </svg>
+        <span>Showing 3 sample prints so you can test the gallery &amp; comparison slider.</span>
+      </div>
+      <div class="sample-banner-actions">
+        <button id="banner-remove-samples" class="btn btn-secondary btn-sm">Remove Samples</button>
+        <button id="banner-dismiss" class="btn btn-ghost btn-sm">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="search-input" type="search" class="search-input" placeholder="Search prints, notes, filament, tweak chips..." />
+          <button id="search-clear" class="search-clear hidden" aria-label="Clear search">✕</button>
+        </div>
+
+        <select id="sort-select" class="sort-select" aria-label="Sort prints">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="title">Title A–Z</option>
+          <option value="rating">Highest Finish</option>
+        </select>
+      </div>
+
+      <div id="filter-strip" class="filter-strip" role="tablist" aria-label="Material filters"></div>
+    </div>
+
+    <!-- Summary Stats Strip -->
+    <div class="stats-strip">
+      <div class="stats-group">
+        <span class="stat-item"><span id="stat-total" class="stat-value">0</span> prints</span>
+        <span class="stat-item"><span id="stat-favs" class="stat-value">0</span> favorites</span>
+        <span id="stat-top-mat-wrap" class="stat-item hidden">Top material: <span id="stat-top-mat" class="stat-badge">—</span></span>
+      </div>
+      <div class="stats-group">
+        <span id="stat-showing" class="mono" style="font-size:11px; color: var(--text-faint);"></span>
+      </div>
+    </div>
+
+    <!-- Gallery Grid -->
+    <section id="gallery-grid" class="gallery-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Mobile Floating Action Button -->
+  <button id="fab-snap-btn" class="fab" aria-label="Snap Print">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"></path>
+    </svg>
+    <span>Snap Print</span>
+  </button>
+
+  <!-- =====================================================================
+       MODAL: ADD / EDIT PRINT
+  ===================================================================== -->
+  <div id="editor-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editor-modal-title" class="modal-title">Snap New Print</h2>
+        <button id="editor-close-btn" class="btn-icon" aria-label="Close">✕</button>
+      </div>
+
+      <form id="print-form" class="modal-body" novalidate>
+        <input type="hidden" id="edit-id" />
+
+        <!-- Primary Photo -->
+        <div class="form-section">
+          <div class="form-label">
+            <span>Finished Photo</span>
+            <span id="photo1-size" class="photo-size-badge hidden">0 KB</span>
+          </div>
+          <div id="photo1-drop" class="photo-slot">
+            <div id="photo1-preview-wrap" class="photo-preview-wrap hidden">
+              <img id="photo1-preview" alt="Finished print preview" />
+              <button type="button" id="photo1-remove" class="photo-remove-btn" title="Remove photo">✕</button>
+            </div>
+            <div class="photo-btn-row">
+              <button type="button" id="photo1-cam-btn" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                Take Photo
+              </button>
+              <button type="button" id="photo1-pick-btn" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+                Choose Photo
+              </button>
+            </div>
+            <input id="photo1-cam-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="photo1-pick-input" type="file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Optional 2nd Photo -->
+        <div class="form-section">
+          <div class="form-label">
+            <span>2nd Photo (Optional — Attempt / Slicer View)</span>
+            <span id="photo2-size" class="photo-size-badge hidden">0 KB</span>
+          </div>
+          <div id="photo2-drop" class="photo-slot">
+            <div id="photo2-preview-wrap" class="photo-preview-wrap hidden">
+              <img id="photo2-preview" alt="Comparison photo preview" />
+              <button type="button" id="photo2-remove" class="photo-remove-btn" title="Remove 2nd photo">✕</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+              <label for="photo2-label" style="font-size:11.5px; color:var(--text-muted); white-space:nowrap;">Label:</label>
+              <select id="photo2-label" class="form-select" style="padding:7px 10px; font-size:12px;">
+                <option value="First Attempt">First Attempt</option>
+                <option value="Slicer View">Slicer View</option>
+                <option value="Detail Shot">Detail Shot</option>
+                <option value="Supports View">Supports View</option>
+              </select>
+            </div>
+            <div class="photo-btn-row">
+              <button type="button" id="photo2-cam-btn" class="btn btn-secondary">Take Photo</button>
+              <button type="button" id="photo2-pick-btn" class="btn btn-secondary">Choose Photo</button>
+            </div>
+            <input id="photo2-cam-input" type="file" accept="image/*" capture="environment" class="hidden" />
+            <input id="photo2-pick-input" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div id="doc-size-warn" class="hidden" style="margin-top:8px; font-size:11.5px; color:var(--warn);">
+            Combined photo size is getting close to Firestore's 1 MiB document limit. Consider using a smaller image if you plan to sync to the cloud.
+          </div>
+        </div>
+
+        <!-- Title & Date -->
+        <div class="form-section form-grid-2">
+          <div>
+            <label class="form-label" for="field-title">Print Title *</label>
+            <input id="field-title" class="form-input" type="text" placeholder="e.g., Under-Desk Headphone Hook" required />
+          </div>
+          <div>
+            <label class="form-label" for="field-date">Date Printed</label>
+            <input id="field-date" class="form-input mono" type="date" />
+          </div>
+        </div>
+
+        <!-- Material Pills -->
+        <div class="form-section">
+          <div class="form-label"><span>Material</span></div>
+          <div id="material-chip-picker" class="chip-group"></div>
+        </div>
+
+        <!-- Filament Brand & Color + Printer -->
+        <div class="form-section form-grid-2">
+          <div>
+            <label class="form-label" for="field-filament">Filament Brand &amp; Color</label>
+            <input id="field-filament" class="form-input" type="text" placeholder="e.g., Bambu PETG Basic — Charcoal" />
+          </div>
+          <div>
+            <label class="form-label" for="field-printer">Printer</label>
+            <input id="field-printer" class="form-input" type="text" placeholder="e.g., Bambu X1C / P1S" />
+          </div>
+        </div>
+
+        <!-- Compact Specs Row -->
+        <div class="form-section">
+          <div class="form-label"><span>Print Specs (Optional)</span></div>
+          <div class="form-grid-specs">
+            <div>
+              <label class="form-label" style="font-size:11px; margin-bottom:4px;" for="field-layer">Layer (mm)</label>
+              <input id="field-layer" class="form-input mono" type="text" placeholder="0.20" />
+              <div class="quick-vals">
+                <button type="button" class="quick-val-btn" data-layer="0.08">0.08</button>
+                <button type="button" class="quick-val-btn" data-layer="0.12">0.12</button>
+                <button type="button" class="quick-val-btn" data-layer="0.16">0.16</button>
+                <button type="button" class="quick-val-btn" data-layer="0.20">0.20</button>
+                <button type="button" class="quick-val-btn" data-layer="0.28">0.28</button>
+              </div>
+            </div>
+            <div>
+              <label class="form-label" style="font-size:11px; margin-bottom:4px;" for="field-nozzle-temp">Nozzle (°C)</label>
+              <input id="field-nozzle-temp" class="form-input mono" type="number" placeholder="220" />
+            </div>
+            <div>
+              <label class="form-label" style="font-size:11px; margin-bottom:4px;" for="field-bed-temp">Bed (°C)</label>
+              <input id="field-bed-temp" class="form-input mono" type="number" placeholder="60" />
+            </div>
+            <div>
+              <label class="form-label" style="font-size:11px; margin-bottom:4px;" for="field-time">Print Time</label>
+              <input id="field-time" class="form-input mono" type="text" placeholder="2h 15m" />
+            </div>
+            <div>
+              <label class="form-label" style="font-size:11px; margin-bottom:4px;" for="field-nozzle-size">Nozzle Size</label>
+              <input id="field-nozzle-size" class="form-input mono" type="text" placeholder="0.4mm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Finish Quality & Favorite -->
+        <div class="form-section form-grid-2" style="align-items:center;">
+          <div>
+            <div class="form-label"><span>Finish Quality</span></div>
+            <div id="rating-picker" class="rating-row" role="group" aria-label="Finish quality rating"></div>
+          </div>
+          <div>
+            <div class="form-label"><span>Quick Flag</span></div>
+            <button type="button" id="field-fav-toggle" class="select-chip" style="display:inline-flex; align-items:center; gap:6px; padding:8px 13px;">
+              <span>★</span> <span>Favorite / Would Print Again</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- What Worked Chips -->
+        <div class="form-section">
+          <div class="form-label"><span>What Worked (Tap all that helped)</span></div>
+          <div id="tweak-chip-picker" class="chip-group"></div>
+          <div class="custom-chip-row">
+            <input id="custom-chip-input" class="form-input" style="padding:7px 10px; font-size:12px;" type="text" placeholder="+ Add custom chip..." />
+            <button type="button" id="custom-chip-add" class="btn btn-secondary btn-sm">Add</button>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-section">
+          <label class="form-label" for="field-notes">What Worked / Next Time Notes</label>
+          <textarea id="field-notes" class="form-textarea" placeholder="e.g., 0.16mm layer, manual supports on underside only, slowed overhang speed — zero scarring."></textarea>
+        </div>
+
+        <!-- Model Link -->
+        <div class="form-section" style="margin-bottom:4px;">
+          <label class="form-label" for="field-link">Model Link or Filename (Optional)</label>
+          <input id="field-link" class="form-input mono" style="font-size:12.5px;" type="text" placeholder="https://makerworld.com/... or bracket_v2.3mf" />
+        </div>
+      </form>
+
+      <div class="modal-footer">
+        <span id="editor-total-kb" class="mono" style="font-size:11.5px; color:var(--text-faint);">Ready</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="editor-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="editor-save-btn" class="btn btn-primary">Save Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: PRINT DETAIL / LIGHTBOX VIEW
+  ===================================================================== -->
+  <div id="detail-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <h2 id="detail-title" class="modal-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Print Title</h2>
+          <div id="detail-subtitle" class="mono" style="font-size:11px; color:var(--text-faint); margin-top:2px;"></div>
+        </div>
+        <button id="detail-close-btn" class="btn-icon" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Segmented toggle when 2nd photo exists -->
+        <div id="detail-view-toggle" class="seg-control hidden">
+          <button type="button" class="seg-btn active" data-view="final">Final</button>
+          <button type="button" class="seg-btn" data-view="second">2nd Photo</button>
+          <button type="button" class="seg-btn" data-view="compare">Compare Slider</button>
+        </div>
+
+        <!-- Stage -->
+        <div id="detail-stage" class="detail-stage"></div>
+
+        <!-- Specs Grid -->
+        <div id="detail-specs" class="specs-grid"></div>
+
+        <!-- What Worked Card -->
+        <div id="detail-lab-card" class="lab-card">
+          <div class="lab-card-title">What Worked &amp; Tuning Notes</div>
+          <div id="detail-chips" class="chip-group" style="margin-bottom:10px;"></div>
+          <p id="detail-notes" class="lab-notes"></p>
+        </div>
+
+        <!-- Model Link -->
+        <div id="detail-link-bar" class="link-bar hidden">
+          <span id="detail-link-text" class="link-text"></span>
+          <div style="display:flex; gap:6px;">
+            <a id="detail-link-open" class="btn btn-secondary btn-sm hidden" target="_blank" rel="noopener noreferrer">Open</a>
+            <button type="button" id="detail-link-copy" class="btn btn-secondary btn-sm">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" id="detail-fav-btn" class="btn btn-secondary btn-sm">★ Favorite</button>
+          <button type="button" id="detail-edit-btn" class="btn btn-secondary btn-sm">Edit</button>
+          <button type="button" id="detail-dup-btn" class="btn btn-secondary btn-sm">Duplicate</button>
+        </div>
+        <button type="button" id="detail-delete-btn" class="btn btn-danger btn-sm" data-confirm="0">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL: SETTINGS & CLOUD SYNC
+  ===================================================================== -->
+  <div id="settings-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settings-title" class="modal-title">Settings &amp; Backup</h2>
+        <button id="settings-close-btn" class="btn-icon" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- App Identity -->
+        <div class="settings-card">
+          <h4>App Identity</h4>
+          <div class="form-grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="form-label" for="set-app-title">App Title</label>
+              <input id="set-app-title" class="form-input" type="text" />
+            </div>
+            <div>
+              <label class="form-label" for="set-app-subtitle">Subtitle</label>
+              <input id="set-app-subtitle" class="form-input" type="text" />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label" for="set-default-printer">Default Printer</label>
+              <input id="set-default-printer" class="form-input" type="text" placeholder="e.g., Bambu X1C" />
+            </div>
+            <div>
+              <div class="form-label"><span>Accent Color</span></div>
+              <div id="accent-swatches" class="swatch-row"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cloud Sync -->
+        <div class="settings-card">
+          <h4>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+            Cloud Sync (Firebase Firestore — Free Spark Plan)
+          </h4>
+          <p>
+            Optional multi-device sync using the free <strong>Spark Cloud Firestore</strong> plan (compressed photos are saved directly inside each document — no paid Cloud Storage/Blaze plan required). All entries stay cached in IndexedDB to minimize daily reads.
+          </p>
+          <div class="form-section" style="margin-bottom:10px;">
+            <label class="form-label" for="set-fb-config">Paste Firebase Config (JSON or console snippet)</label>
+            <textarea id="set-fb-config" class="form-textarea mono" style="font-size:11.5px; min-height:92px;" placeholder='const firebaseConfig = { apiKey: "...", projectId: "..." };'></textarea>
+          </div>
+          <div class="form-section" style="margin-bottom:10px;">
+            <label class="form-label" for="set-fb-collection">Firestore Collection Name</label>
+            <input id="set-fb-collection" class="form-input mono" style="font-size:12px;" type="text" value="flauto_prints" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="fb-connect-btn" class="btn btn-primary btn-sm">Connect &amp; Sync</button>
+            <button type="button" id="fb-sync-btn" class="btn btn-secondary btn-sm hidden">Sync Now</button>
+            <button type="button" id="fb-disconnect-btn" class="btn btn-danger btn-sm hidden">Disconnect</button>
+            <span id="fb-status-text" class="mono" style="font-size:11px; color:var(--text-muted);"></span>
+          </div>
+          <details>
+            <summary>Recommended Firestore security note</summary>
+            <div class="code-snippet">// For a quick personal setup in Firebase Console > Firestore > Rules:
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /flauto_prints/{docId} {
+      allow read, write: if true;
+    }
+  }
+}</div>
+          </details>
+        </div>
+
+        <!-- Backup & Storage -->
+        <div class="settings-card" style="margin-bottom:0;">
+          <h4>Backup &amp; Local Storage</h4>
+          <p id="storage-stats-text" class="mono" style="color:var(--text);">Calculating local usage...</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="export-btn" class="btn btn-secondary btn-sm">Export Full Backup (.json)</button>
+            <button type="button" id="import-btn" class="btn btn-secondary btn-sm">Import Backup (.json)</button>
+            <input id="import-file-input" type="file" accept="application/json,.json" class="hidden" />
+            <button type="button" id="settings-remove-samples-btn" class="btn btn-danger btn-sm hidden">Remove Sample Prints</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span style="font-size:11.5px; color:var(--text-faint);">Offline-first • IndexedDB</span>
+        <button type="button" id="settings-save-btn" class="btn btn-primary btn-sm">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ===================================================================
+         CONSTANTS & DEFAULTS
+      =================================================================== */
+      const DB_NAME = 'flautoPrintLabDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'prints';
+      const PREFS_KEY = 'flautoPrintLabPrefs_v1';
+
+      const MATERIALS = ['PLA', 'PETG', 'TPU', 'ABS', 'ASA', 'PLA-CF', 'PETG-CF', 'Silk', 'Other'];
+      const DEFAULT_TWEAKS = [
+        'Tree Supports', 'Custom Support Paint', 'Supports on Bottom',
+        'Brim Added', 'Slowed First Layer', 'Dried Filament',
+        'Oriented Flat', 'Ironing On', 'Glue Stick',
+        'Gyroid Infill', 'Extra Walls', 'Lowered Speed',
+        'Seam Painted', 'Cleaned Plate'
+      ];
+      const ACCENTS = [
+        { name: 'Lab Amber', hex: '#f59e0b', hover: '#fbbf24' },
+        { name: 'Signal Green', hex: '#10b981', hover: '#34d399' },
+        { name: 'Blueprint Blue', hex: '#3b82f6', hover: '#60a5fa' },
+        { name: 'Crimson', hex: '#ef4444', hover: '#f87171' },
+        { name: 'Titanium', hex: '#94a3b8', hover: '#cbd5e1' }
+      ];
+
+      const DEFAULT_PREFS = {
+        theme: 'dark',
+        accent: '#f59e0b',
+        title: 'Flauto Print Lab',
+        subtitle: 'Successful Prints & What Worked',
+        defaultPrinter: '',
+        customChips: [],
+        sampleBannerDismissed: false,
+        firebaseConfig: null,
+        collectionName: 'flauto_prints'
+      };
+
+      /* ===================================================================
+         STATE
+      =================================================================== */
+      let db = null;
+      let prints = [];
+      let prefs = loadPrefs();
+      let activeFilter = 'All';
+      let searchQuery = '';
+      let sortBy = 'newest';
+
+      // Editor temp state
+      let editorPhoto1 = '';
+      let editorPhoto2 = '';
+      let editorMaterial = 'PLA';
+      let editorRating = 0;
+      let editorFavorite = false;
+      let editorTweaks = new Set();
+
+      // Detail modal state
+      let activeDetailId = null;
+      let detailViewMode = 'final';
+      let deleteConfirmTimer = null;
+
+      // Firebase state
+      let fbApp = null;
+      let fbDb = null;
+      let syncState = 'local'; // local | syncing | synced | error
+
+      /* ===================================================================
+         SAMPLE SVG DATA URIS (Realistic inline illustrations, zero external URLs)
+      =================================================================== */
+      function svgToDataUri(svg) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+      }
+
+      const SAMPLE_WRENCH_SVG = svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#151920"/><stop offset="100%" stop-color="#0d1014"/>
+            </linearGradient>
+            <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#222832" stroke-width="1"/>
+            </pattern>
+            <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4b5563"/><stop offset="50%" stop-color="#272e38"/><stop offset="100%" stop-color="#1c2128"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bg)"/>
+          <rect width="800" height="600" fill="url(#grid)" opacity="0.7"/>
+          <ellipse cx="400" cy="430" rx="280" ry="38" fill="#000" opacity="0.45"/>
+          <g transform="translate(400 300) rotate(-14)">
+            <rect x="-250" y="-26" width="440" height="52" rx="14" fill="url(#metal)" stroke="#64748b" stroke-width="2"/>
+            <rect x="-210" y="-11" width="210" height="22" rx="8" fill="#171b21" stroke="#374151" stroke-width="1.5"/>
+            <line x1="-180" y1="-11" x2="-180" y2="11" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="-145" y1="-11" x2="-145" y2="11" stroke="#9ca3af" stroke-width="1.5"/>
+            <line x1="-110" y1="-11" x2="-110" y2="11" stroke="#9ca3af" stroke-width="1.5"/>
+            <line x1="-75" y1="-11" x2="-75" y2="11" stroke="#9ca3af" stroke-width="1.5"/>
+            <line x1="-40" y1="-11" x2="-40" y2="11" stroke="#f59e0b" stroke-width="2"/>
+            <circle cx="205" cy="0" r="64" fill="url(#metal)" stroke="#64748b" stroke-width="2.5"/>
+            <path d="M180 -34 L250 -24 L250 24 L180 34 Z" fill="#0f1318" stroke="#475569" stroke-width="2"/>
+            <circle cx="152" cy="0" r="10" fill="#f59e0b"/>
+            <rect x="-258" y="-30" width="44" height="60" rx="10" fill="#f59e0b" opacity="0.9"/>
+            <line x1="-244" y1="-22" x2="-244" y2="22" stroke="#181b1f" stroke-width="3"/>
+            <line x1="-230" y1="-22" x2="-230" y2="22" stroke="#181b1f" stroke-width="3"/>
+          </g>
+          <text x="38" y="556" font-family="monospace" font-size="18" fill="#6b7280">PETG • 0.16mm • 5 WALLS</text>
+        </svg>
+      `);
+
+      const SAMPLE_CLIP_SVG = svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#191c22"/><stop offset="100%" stop-color="#111317"/>
+            </linearGradient>
+            <linearGradient id="pla" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bg2)"/>
+          <rect x="0" y="130" width="800" height="44" fill="#2a2f36" opacity="0.55"/>
+          <ellipse cx="400" cy="450" rx="220" ry="26" fill="#000" opacity="0.45"/>
+          <g transform="translate(220 205)">
+            <path d="M0 0 H360 V36 H310 V140 C310 185 270 210 220 210 H140 C90 210 50 185 50 140 V36 H0 Z M104 36 V135 C104 155 120 164 140 164 H220 C240 164 256 155 256 135 V36 Z" fill="url(#pla)" stroke="#fde68a" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M90 12 H270" stroke="#181b1f" stroke-width="4" stroke-dasharray="10 8"/>
+            <circle cx="150" cy="112" r="24" fill="#181b1f" stroke="#475569" stroke-width="3"/>
+            <circle cx="212" cy="112" r="20" fill="#181b1f" stroke="#475569" stroke-width="3"/>
+          </g>
+          <text x="38" y="556" font-family="monospace" font-size="18" fill="#6b7280">PLA • ORIENTED FLAT • NO SUPPORTS</text>
+        </svg>
+      `);
+
+      const SAMPLE_PLANTER_FINAL_SVG = svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#172026"/><stop offset="100%" stop-color="#0f1418"/>
+            </linearGradient>
+            <linearGradient id="silk" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0f766e"/><stop offset="35%" stop-color="#2dd4bf"/><stop offset="68%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0d5c56"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bg3)"/>
+          <ellipse cx="400" cy="480" rx="190" ry="26" fill="#000" opacity="0.5"/>
+          <!-- Clean smooth curved planter -->
+          <path d="M230 220 C230 190 570 190 570 220 C570 360 515 470 400 470 C285 470 230 360 230 220 Z" fill="url(#silk)" stroke="#99f6e4" stroke-width="2"/>
+          <ellipse cx="400" cy="220" rx="170" ry="30" fill="#134e4a" stroke="#5eead4" stroke-width="2"/>
+          <ellipse cx="400" cy="224" rx="145" ry="20" fill="#292524"/>
+          <!-- Subtle crisp layer sheen -->
+          <path d="M248 290 Q400 322 552 290" fill="none" stroke="#99f6e4" stroke-width="1.2" opacity="0.35"/>
+          <path d="M266 340 Q400 370 534 340" fill="none" stroke="#99f6e4" stroke-width="1.2" opacity="0.35"/>
+          <path d="M294 390 Q400 416 506 390" fill="none" stroke="#99f6e4" stroke-width="1.2" opacity="0.35"/>
+          <path d="M332 435 Q400 452 468 435" fill="none" stroke="#99f6e4" stroke-width="1.2" opacity="0.35"/>
+          <!-- Succulent -->
+          <path d="M400 220 C380 155 340 130 320 140 C340 165 360 195 385 220 Z" fill="#10b981"/>
+          <path d="M400 220 C420 155 460 130 480 140 C460 165 440 195 415 220 Z" fill="#059669"/>
+          <path d="M400 218 C390 135 400 95 400 95 C400 95 410 135 400 218 Z" fill="#34d399"/>
+          <text x="38" y="556" font-family="monospace" font-size="18" fill="#5eead4">FINAL • CLEAN UNDERSIDE • 0.12mm</text>
+        </svg>
+      `);
+
+      const SAMPLE_PLANTER_BEFORE_SVG = svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="bg4" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#221917"/><stop offset="100%" stop-color="#14100f"/>
+            </linearGradient>
+            <linearGradient id="silkBad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0f766e"/><stop offset="50%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0d5c56"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bg4)"/>
+          <ellipse cx="400" cy="480" rx="190" ry="26" fill="#000" opacity="0.5"/>
+          <path d="M230 220 C230 190 570 190 570 220 C570 360 515 470 400 470 C285 470 230 360 230 220 Z" fill="url(#silkBad)" stroke="#f87171" stroke-width="2" stroke-dasharray="6 4"/>
+          <ellipse cx="400" cy="220" rx="170" ry="30" fill="#134e4a" stroke="#5eead4" stroke-width="2"/>
+          <!-- Droopy overhang / rough underside lines -->
+          <path d="M268 375 C300 415 320 390 345 430 C375 455 395 430 420 460 C450 455 475 425 510 385" fill="none" stroke="#fca5a5" stroke-width="5" stroke-linecap="round"/>
+          <path d="M292 405 C325 445 360 440 390 468 C425 466 460 440 495 410" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="10 6"/>
+          <path d="M320 432 C350 462 390 478 440 458" fill="none" stroke="#fde68a" stroke-width="3" opacity="0.8"/>
+          <rect x="255" y="340" width="290" height="145" rx="14" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="8 6"/>
+          <text x="38" y="556" font-family="monospace" font-size="18" fill="#f87171">FIRST ATTEMPT • SAGGING OVERHANG</text>
+        </svg>
+      `);
+
+      function getSamplePrints() {
+        const now = Date.now();
+        return [
+          {
+            id: 'sample-planter',
+            title: 'Curved Desktop Planter',
+            date: '2026-12-18',
+            material: 'Silk',
+            filament: 'Polymaker Silk Teal PLA',
+            printer: 'Bambu X1C',
+            layerHeight: '0.12',
+            nozzleTemp: 215,
+            bedTemp: 60,
+            printTime: '4h 40m',
+            nozzleSize: '0.4mm',
+            rating: 5,
+            favorite: true,
+            tweaks: ['Custom Support Paint', 'Supports on Bottom', 'Brim Added'],
+            notes: 'First try sagged hard along the lower curve. Painting snug tree supports on the bottom 30% only + adding a 5mm outer brim made the underside mirror-smooth.',
+            link: 'curved_planter_v3.3mf',
+            photo1: SAMPLE_PLANTER_FINAL_SVG,
+            photo2: SAMPLE_PLANTER_BEFORE_SVG,
+            photo2Label: 'First Attempt',
+            sample: true,
+            updatedAt: now - 1000
+          },
+          {
+            id: 'sample-wrench',
+            title: 'Calibrated Torque Wrench',
+            date: '2026-12-14',
+            material: 'PETG',
+            filament: 'Bambu PETG Basic — Charcoal',
+            printer: 'Bambu X1C',
+            layerHeight: '0.16',
+            nozzleTemp: 245,
+            bedTemp: 70,
+            printTime: '3h 15m',
+            nozzleSize: '0.4mm',
+            rating: 5,
+            favorite: true,
+            tweaks: ['Tree Supports', 'Slowed First Layer', 'Dried Filament'],
+            notes: 'Dried the spool 6 hours at 65°C before printing. 5 walls + 35% gyroid infill gave zero flex in the handle. Slowed first layer to 35 mm/s for crisp scale markings.',
+            link: 'torque_wrench_v2.3mf',
+            photo1: SAMPLE_WRENCH_SVG,
+            photo2: '',
+            photo2Label: 'First Attempt',
+            sample: true,
+            updatedAt: now - 2000
+          },
+          {
+            id: 'sample-clip',
+            title: 'Under-Desk Cable Clip',
+            date: '2026-12-09',
+            material: 'PLA',
+            filament: 'eSUN PLA+ — Amber',
+            printer: 'Bambu P1S',
+            layerHeight: '0.20',
+            nozzleTemp: 210,
+            bedTemp: 55,
+            printTime: '48m',
+            nozzleSize: '0.4mm',
+            rating: 4,
+            favorite: false,
+            tweaks: ['Oriented Flat', 'Extra Walls', 'Cleaned Plate'],
+            notes: 'Flipped flat on its side so layer lines wrap around the clip bend — much stronger than printing upright and needs zero supports.',
+            link: 'desk_cable_clip.3mf',
+            photo1: SAMPLE_CLIP_SVG,
+            photo2: '',
+            photo2Label: 'Slicer View',
+            sample: true,
+            updatedAt: now - 3000
+          }
+        ];
+      }
+
+      /* ===================================================================
+         PREFERENCES & THEME
+      =================================================================== */
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (!raw) return { ...DEFAULT_PREFS };
+          return { ...DEFAULT_PREFS, ...JSON.parse(raw) };
+        } catch {
+          return { ...DEFAULT_PREFS };
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        } catch (e) {
+          console.warn('Could not save prefs', e);
+        }
+      }
+
+      function applyPrefsToUI() {
+        const html = document.documentElement;
+        html.setAttribute('data-theme', prefs.theme || 'dark');
+
+        const accentObj = ACCENTS.find(a => a.hex === prefs.accent) || ACCENTS[0];
+        html.style.setProperty('--accent', accentObj.hex);
+        html.style.setProperty('--accent-hover', accentObj.hover);
+        html.style.setProperty('--accent-soft', hexToRgba(accentObj.hex, 0.14));
+
+        const themeColor = prefs.theme === 'light' ? '#f5f5f2' : '#101214';
+        document.getElementById('meta-theme-color').setAttribute('content', themeColor);
+
+        document.getElementById('header-title').textContent = prefs.title || 'Flauto Print Lab';
+        document.getElementById('header-subtitle').textContent = prefs.subtitle || 'Successful Prints & What Worked';
+        document.title = `${prefs.title || 'Flauto Print Lab'} — ${prefs.subtitle || 'Successful Prints'}`;
+
+        const sun = document.getElementById('theme-icon-sun');
+        const moon = document.getElementById('theme-icon-moon');
+        if (prefs.theme === 'light') {
+          sun.classList.add('hidden');
+          moon.classList.remove('hidden');
+        } else {
+          sun.classList.remove('hidden');
+          moon.classList.add('hidden');
+        }
+      }
+
+      function hexToRgba(hex, alpha) {
+        const c = hex.replace('#', '');
+        const r = parseInt(c.substring(0, 2), 16);
+        const g = parseInt(c.substring(2, 4), 16);
+        const b = parseInt(c.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      /* ===================================================================
+         INDEXEDDB
+      =================================================================== */
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const d = req.result;
+            if (!d.objectStoreNames.contains(STORE_NAME)) {
+              d.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbGetAll() {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbPut(item) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const req = tx.objectStore(STORE_NAME).put(item);
+          req.onsuccess = () => resolve(item);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      function dbDelete(id) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const req = tx.objectStore(STORE_NAME).delete(id);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      /* ===================================================================
+         IMAGE COMPRESSION (Canvas -> JPEG max 1080px, ~120-240 KB target)
+      =================================================================== */
+      function estimateDataUrlKB(dataUrl) {
+        if (!dataUrl) return 0;
+        const comma = dataUrl.indexOf(',');
+        const body = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+        if (dataUrl.startsWith('data:image/svg+xml')) {
+          return Math.round(body.length / 1024 * 10) / 10;
+        }
+        return Math.round((body.length * 0.75) / 1024);
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read image file.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file.'));
+            img.onload = () => {
+              const maxEdge = 1080;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxEdge || h > maxEdge) {
+                if (w >= h) {
+                  h = Math.round((h * maxEdge) / w);
+                  w = maxEdge;
+                } else {
+                  w = Math.round((w * maxEdge) / h);
+                  h = maxEdge;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#111317';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              let quality = 0.72;
+              let dataUrl = canvas.toDataURL('image/jpeg', quality);
+              // Step down gently if oversized
+              while (estimateDataUrlKB(dataUrl) > 320 && quality > 0.42) {
+                quality -= 0.08;
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+              }
+              resolve(dataUrl);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* ===================================================================
+         RENDERING: FILTERS, STATS, GALLERY
+      =================================================================== */
+      function renderFilterStrip() {
+        const strip = document.getElementById('filter-strip');
+        const items = ['All', '★ Favorites', ...MATERIALS];
+        strip.innerHTML = items.map(label => {
+          const active = activeFilter === label ? 'active' : '';
+          return `<button type="button" class="filter-pill ${active}" data-filter="${escapeAttr(label)}">${escapeHtml(label)}</button>`;
+        }).join('');
+      }
+
+      function getFilteredPrints() {
+        const q = searchQuery.trim().toLowerCase();
+        let list = prints.filter(p => {
+          if (activeFilter === '★ Favorites' && !p.favorite) return false;
+          if (activeFilter !== 'All' && activeFilter !== '★ Favorites' && p.material !== activeFilter) return false;
+          if (!q) return true;
+          const haystack = [
+            p.title, p.material, p.filament, p.printer, p.notes, p.link,
+            ...(p.tweaks || [])
+          ].filter(Boolean).join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+
+        list.sort((a, b) => {
+          if (sortBy === 'newest') return (b.date || '').localeCompare(a.date || '') || (b.updatedAt || 0) - (a.updatedAt || 0);
+          if (sortBy === 'oldest') return (a.date || '').localeCompare(b.date || '') || (a.updatedAt || 0) - (b.updatedAt || 0);
+          if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
+          if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0) || (b.updatedAt || 0) - (a.updatedAt || 0);
+          return 0;
+        });
+        return list;
+      }
+
+      function renderStats(filtered) {
+        document.getElementById('stat-total').textContent = prints.length;
+        document.getElementById('stat-favs').textContent = prints.filter(p => p.favorite).length;
+
+        const matCounts = {};
+        prints.forEach(p => {
+          if (p.material) matCounts[p.material] = (matCounts[p.material] || 0) + 1;
+        });
+        const top = Object.entries(matCounts).sort((a, b) => b[1] - a[1])[0];
+        const wrap = document.getElementById('stat-top-mat-wrap');
+        if (top) {
+          wrap.classList.remove('hidden');
+          document.getElementById('stat-top-mat').textContent = `${top[0]} (${top[1]})`;
+        } else {
+          wrap.classList.add('hidden');
+        }
+
+        const showingEl = document.getElementById('stat-showing');
+        showingEl.textContent = filtered.length !== prints.length ? `Showing ${filtered.length} of ${prints.length}` : '';
+
+        // Sample banner
+        const hasSamples = prints.some(p => p.sample);
+        const banner = document.getElementById('sample-banner');
+        if (hasSamples && !prefs.sampleBannerDismissed) {
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+        document.getElementById('settings-remove-samples-btn').classList.toggle('hidden', !hasSamples);
+      }
+
+      function renderGallery() {
+        const filtered = getFilteredPrints();
+        renderStats(filtered);
+        const grid = document.getElementById('gallery-grid');
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              </div>
+              <h3>${prints.length === 0 ? 'No prints logged yet' : 'No matching prints'}</h3>
+              <p>${prints.length === 0 ? 'Snap your first successful print right off the build plate and jot down what made it come out clean.' : 'Try clearing your search or switching material filters.'}</p>
+              <button type="button" class="btn btn-primary" id="empty-cta-btn">${prints.length === 0 ? '+ Snap First Print' : 'Clear Filters'}</button>
+            </div>
+          `;
+          document.getElementById('empty-cta-btn').onclick = () => {
+            if (prints.length === 0) {
+              openEditor();
+            } else {
+              searchQuery = '';
+              activeFilter = 'All';
+              document.getElementById('search-input').value = '';
+              document.getElementById('search-clear').classList.add('hidden');
+              renderFilterStrip();
+              renderGallery();
+            }
+          };
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => {
+          const imgSrc = p.photo1 || SAMPLE_CLIP_SVG;
+          const tweaks = p.tweaks || [];
+          const shownTweaks = tweaks.slice(0, 3);
+          const extraCount = tweaks.length - shownTweaks.length;
+          const metaParts = [];
+          if (p.date) metaParts.push(p.date);
+          if (p.layerHeight) metaParts.push(`${p.layerHeight}mm`);
+
+          return `
+            <article class="print-card" data-id="${escapeAttr(p.id)}">
+              <div class="card-media">
+                <img src="${imgSrc}" alt="${escapeAttr(p.title)}" loading="lazy" />
+                <div class="card-overlay-top">
+                  <span class="mat-pill">${escapeHtml(p.material || 'PLA')}</span>
+                  <button type="button" class="fav-btn ${p.favorite ? 'is-fav' : ''}" data-fav-id="${escapeAttr(p.id)}" title="${p.favorite ? 'Remove from favorites' : 'Favorite'}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="${p.favorite ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                  </button>
+                </div>
+                ${p.photo2 ? `<span class="compare-badge">⇄ Before / After</span>` : ''}
+                ${p.sample ? `<span class="sample-tag">Sample</span>` : ''}
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">${escapeHtml(p.title || 'Untitled Print')}</h3>
+                <div class="card-meta">${metaParts.map(m => `<span>${escapeHtml(m)}</span>`).join('<span>•</span>')}</div>
+                ${shownTweaks.length ? `
+                  <div class="card-chips">
+                    ${shownTweaks.map(t => `<span class="tiny-chip">${escapeHtml(t)}</span>`).join('')}
+                    ${extraCount > 0 ? `<span class="tiny-chip more">+${extraCount}</span>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      /* ===================================================================
+         EDITOR MODAL (ADD / EDIT)
+      =================================================================== */
+      function renderEditorPickers() {
+        document.getElementById('material-chip-picker').innerHTML = MATERIALS.map(m =>
+          `<button type="button" class="select-chip ${editorMaterial === m ? 'active' : ''}" data-mat="${escapeAttr(m)}">${escapeHtml(m)}</button>`
+        ).join('');
+
+        const allTweaks = [...new Set([...DEFAULT_TWEAKS, ...(prefs.customChips || []), ...editorTweaks])];
+        document.getElementById('tweak-chip-picker').innerHTML = allTweaks.map(t =>
+          `<button type="button" class="select-chip ${editorTweaks.has(t) ? 'active' : ''}" data-tweak="${escapeAttr(t)}">${escapeHtml(t)}</button>`
+        ).join('');
+
+        document.getElementById('rating-picker').innerHTML = [1, 2, 3, 4, 5].map(n =>
+          `<button type="button" class="rate-btn ${n <= editorRating ? 'active' : ''}" data-rate="${n}" title="${n} / 5 finish">★</button>`
+        ).join('');
+
+        const favBtn = document.getElementById('field-fav-toggle');
+        favBtn.classList.toggle('active', editorFavorite);
+      }
+
+      function updatePhotoPreviews() {
+        const p1Wrap = document.getElementById('photo1-preview-wrap');
+        const p1Img = document.getElementById('photo1-preview');
+        const p1Size = document.getElementById('photo1-size');
+        if (editorPhoto1) {
+          p1Img.src = editorPhoto1;
+          p1Wrap.classList.remove('hidden');
+          const kb1 = estimateDataUrlKB(editorPhoto1);
+          p1Size.textContent = `${kb1} KB • Firestore Ready`;
+          p1Size.className = 'photo-size-badge' + (kb1 > 500 ? ' warn' : '');
+        } else {
+          p1Wrap.classList.add('hidden');
+          p1Size.classList.add('hidden');
+        }
+
+        const p2Wrap = document.getElementById('photo2-preview-wrap');
+        const p2Img = document.getElementById('photo2-preview');
+        const p2Size = document.getElementById('photo2-size');
+        if (editorPhoto2) {
+          p2Img.src = editorPhoto2;
+          p2Wrap.classList.remove('hidden');
+          const kb2 = estimateDataUrlKB(editorPhoto2);
+          p2Size.textContent = `${kb2} KB`;
+          p2Size.className = 'photo-size-badge' + (kb2 > 450 ? ' warn' : '');
+        } else {
+          p2Wrap.classList.add('hidden');
+          p2Size.classList.add('hidden');
+        }
+
+        const totalKB = Math.round(estimateDataUrlKB(editorPhoto1) + estimateDataUrlKB(editorPhoto2));
+        document.getElementById('editor-total-kb').textContent = totalKB > 0 ? `Photos: ${totalKB} KB` : 'No photos attached';
+        document.getElementById('doc-size-warn').classList.toggle('hidden', totalKB < 900);
+      }
+
+      function openEditor(printToEdit = null) {
+        const isEdit = Boolean(printToEdit);
+        document.getElementById('editor-modal-title').textContent = isEdit ? 'Edit Print' : 'Snap New Print';
+        document.getElementById('edit-id').value = isEdit ? printToEdit.id : '';
+        document.getElementById('field-title').value = isEdit ? (printToEdit.title || '') : '';
+        document.getElementById('field-date').value = isEdit ? (printToEdit.date || todayISO()) : todayISO();
+        document.getElementById('field-filament').value = isEdit ? (printToEdit.filament || '') : '';
+        document.getElementById('field-printer').value = isEdit ? (printToEdit.printer || '') : (prefs.defaultPrinter || '');
+        document.getElementById('field-layer').value = isEdit ? (printToEdit.layerHeight || '') : '';
+        document.getElementById('field-nozzle-temp').value = isEdit && printToEdit.nozzleTemp ? printToEdit.nozzleTemp : '';
+        document.getElementById('field-bed-temp').value = isEdit && printToEdit.bedTemp ? printToEdit.bedTemp : '';
+        document.getElementById('field-time').value = isEdit ? (printToEdit.printTime || '') : '';
+        document.getElementById('field-nozzle-size').value = isEdit ? (printToEdit.nozzleSize || '') : '0.4mm';
+        document.getElementById('field-notes').value = isEdit ? (printToEdit.notes || '') : '';
+        document.getElementById('field-link').value = isEdit ? (printToEdit.link || '') : '';
+        document.getElementById('photo2-label').value = isEdit ? (printToEdit.photo2Label || 'First Attempt') : 'First Attempt';
+
+        editorPhoto1 = isEdit ? (printToEdit.photo1 || '') : '';
+        editorPhoto2 = isEdit ? (printToEdit.photo2 || '') : '';
+        editorMaterial = isEdit ? (printToEdit.material || 'PLA') : 'PLA';
+        editorRating = isEdit ? (printToEdit.rating || 0) : 0;
+        editorFavorite = isEdit ? Boolean(printToEdit.favorite) : false;
+        editorTweaks = new Set(isEdit ? (printToEdit.tweaks || []) : []);
+
+        renderEditorPickers();
+        updatePhotoPreviews();
+        openModal('editor-backdrop');
+      }
+
+      async function handleImagePicked(file, slot) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid image file.');
+          return;
+        }
+        try {
+          const compressed = await compressImageFile(file);
+          if (slot === 1) editorPhoto1 = compressed;
+          else editorPhoto2 = compressed;
+          updatePhotoPreviews();
+          showToast(`Photo compressed to ${estimateDataUrlKB(compressed)} KB`);
+        } catch (err) {
+          showToast('Could not process image.');
+        }
+      }
+
+      async function savePrintFromEditor() {
+        const title = document.getElementById('field-title').value.trim();
+        if (!title) {
+          document.getElementById('field-title').focus();
+          showToast('Please enter a print title.');
+          return;
+        }
+        const existingId = document.getElementById('edit-id').value;
+        const id = existingId || ('print_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+        const item = {
+          id,
+          title,
+          date: document.getElementById('field-date').value || todayISO(),
+          material: editorMaterial,
+          filament: document.getElementById('field-filament').value.trim(),
+          printer: document.getElementById('field-printer').value.trim(),
+          layerHeight: document.getElementById('field-layer').value.trim(),
+          nozzleTemp: Number(document.getElementById('field-nozzle-temp').value) || null,
+          bedTemp: Number(document.getElementById('field-bed-temp').value) || null,
+          printTime: document.getElementById('field-time').value.trim(),
+          nozzleSize: document.getElementById('field-nozzle-size').value.trim(),
+          rating: editorRating,
+          favorite: editorFavorite,
+          tweaks: [...editorTweaks],
+          notes: document.getElementById('field-notes').value.trim(),
+          link: document.getElementById('field-link').value.trim(),
+          photo1: editorPhoto1,
+          photo2: editorPhoto2,
+          photo2Label: document.getElementById('photo2-label').value || 'First Attempt',
+          sample: false,
+          updatedAt: Date.now()
+        };
+
+        await dbPut(item);
+        const idx = prints.findIndex(p => p.id === id);
+        if (idx >= 0) prints[idx] = item;
+        else prints.unshift(item);
+
+        closeModal('editor-backdrop');
+        renderGallery();
+        showToast(existingId ? 'Print updated.' : 'Print saved to gallery.');
+        pushPrintToCloud(item);
+      }
+
+      /* ===================================================================
+         DETAIL VIEW & COMPARISON SLIDER
+      =================================================================== */
+      function openDetail(id) {
+        const p = prints.find(item => item.id === id);
+        if (!p) return;
+        activeDetailId = id;
+        detailViewMode = 'final';
+        resetDeleteConfirm();
+
+        document.getElementById('detail-title').textContent = p.title || 'Untitled Print';
+        const sub = [p.material, p.filament, p.date].filter(Boolean).join(' • ');
+        document.getElementById('detail-subtitle').textContent = sub;
+
+        const toggle = document.getElementById('detail-view-toggle');
+        if (p.photo2) {
+          toggle.classList.remove('hidden');
+          toggle.querySelector('[data-view="second"]').textContent = p.photo2Label || '2nd Photo';
+          setDetailSegActive('final');
+        } else {
+          toggle.classList.add('hidden');
+        }
+
+        renderDetailStage(p);
+
+        // Specs
+        const specs = [
+          ['Material', p.material],
+          ['Printer', p.printer],
+          ['Layer Height', p.layerHeight ? `${p.layerHeight}mm` : ''],
+          ['Nozzle Temp', p.nozzleTemp ? `${p.nozzleTemp}°C` : ''],
+          ['Bed Temp', p.bedTemp ? `${p.bedTemp}°C` : ''],
+          ['Print Time', p.printTime],
+          ['Nozzle Size', p.nozzleSize],
+          ['Finish', p.rating ? '★'.repeat(p.rating) + '☆'.repeat(5 - p.rating) : '']
+        ].filter(([, v]) => Boolean(v));
+        const specsEl = document.getElementById('detail-specs');
+        specsEl.innerHTML = specs.map(([k, v]) => `
+          <div class="spec-box">
+            <div class="spec-key">${escapeHtml(k)}</div>
+            <div class="spec-val">${escapeHtml(v)}</div>
+          </div>
+        `).join('');
+        specsEl.classList.toggle('hidden', specs.length === 0);
+
+        // What worked card
+        const chipsEl = document.getElementById('detail-chips');
+        chipsEl.innerHTML = (p.tweaks || []).map(t => `<span class="select-chip active" style="cursor:default;">${escapeHtml(t)}</span>`).join('');
+        chipsEl.classList.toggle('hidden', !(p.tweaks && p.tweaks.length));
+
+        const notesEl = document.getElementById('detail-notes');
+        notesEl.textContent = p.notes || 'No tuning notes added yet.';
+        notesEl.style.color = p.notes ? 'var(--text)' : 'var(--text-faint)';
+
+        // Link bar
+        const linkBar = document.getElementById('detail-link-bar');
+        if (p.link) {
+          linkBar.classList.remove('hidden');
+          document.getElementById('detail-link-text').textContent = p.link;
+          const openBtn = document.getElementById('detail-link-open');
+          if (/^https?:\/\//i.test(p.link)) {
+            openBtn.href = p.link;
+            openBtn.classList.remove('hidden');
+          } else {
+            openBtn.classList.add('hidden');
+          }
+        } else {
+          linkBar.classList.add('hidden');
+        }
+
+        const favBtn = document.getElementById('detail-fav-btn');
+        favBtn.textContent = p.favorite ? '★ Favorited' : '☆ Favorite';
+        favBtn.style.color = p.favorite ? 'var(--accent)' : '';
+
+        openModal('detail-backdrop');
+      }
+
+      function setDetailSegActive(mode) {
+        detailViewMode = mode;
+        document.querySelectorAll('#detail-view-toggle .seg-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.view === mode);
+        });
+      }
+
+      function renderDetailStage(p) {
+        const stage = document.getElementById('detail-stage');
+        const img1 = p.photo1 || SAMPLE_CLIP_SVG;
+        if (detailViewMode === 'second' && p.photo2) {
+          stage.innerHTML = `<img src="${p.photo2}" alt="${escapeAttr(p.photo2Label || 'Second photo')}" />`;
+        } else if (detailViewMode === 'compare' && p.photo2) {
+          stage.innerHTML = `
+            <div id="compare-container" class="compare-container">
+              <img src="${p.photo2}" alt="${escapeAttr(p.photo2Label || 'Before')}" />
+              <div id="compare-after-wrap" class="compare-after-wrap" style="clip-path: inset(0 50% 0 0);">
+                <img src="${img1}" alt="Final print" />
+              </div>
+              <div id="compare-handle" class="compare-handle" style="left: 50%;">
+                <div class="compare-knob">⇄</div>
+              </div>
+              <span class="compare-label left">FINAL</span>
+              <span class="compare-label right">${escapeHtml((p.photo2Label || '2ND PHOTO').toUpperCase())}</span>
+            </div>
+          `;
+          bindCompareSlider();
+        } else {
+          stage.innerHTML = `<img src="${img1}" alt="${escapeAttr(p.title)}" />`;
+        }
+      }
+
+      function bindCompareSlider() {
+        const container = document.getElementById('compare-container');
+        const afterWrap = document.getElementById('compare-after-wrap');
+        const handle = document.getElementById('compare-handle');
+        if (!container) return;
+
+        let dragging = false;
+        const setPct = (clientX) => {
+          const rect = container.getBoundingClientRect();
+          const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
+          const pct = (x / rect.width) * 100;
+          afterWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+          handle.style.left = `${pct}%`;
+        };
+        container.addEventListener('pointerdown', e => {
+          dragging = true;
+          container.setPointerCapture(e.pointerId);
+          setPct(e.clientX);
+        });
+        container.addEventListener('pointermove', e => {
+          if (dragging) setPct(e.clientX);
+        });
+        container.addEventListener('pointerup', () => { dragging = false; });
+        container.addEventListener('pointercancel', () => { dragging = false; });
+      }
+
+      function resetDeleteConfirm() {
+        clearTimeout(deleteConfirmTimer);
+        const btn = document.getElementById('detail-delete-btn');
+        btn.dataset.confirm = '0';
+        btn.textContent = 'Delete';
+        btn.className = 'btn btn-danger btn-sm';
+      }
+
+      /* ===================================================================
+         SETTINGS, BACKUP & FIREBASE SPARK SYNC
+      =================================================================== */
+      function openSettings() {
+        document.getElementById('set-app-title').value = prefs.title || 'Flauto Print Lab';
+        document.getElementById('set-app-subtitle').value = prefs.subtitle || 'Successful Prints & What Worked';
+        document.getElementById('set-default-printer').value = prefs.defaultPrinter || '';
+        document.getElementById('set-fb-collection').value = prefs.collectionName || 'flauto_prints';
+        document.getElementById('set-fb-config').value = prefs.firebaseConfig ? JSON.stringify(prefs.firebaseConfig, null, 2) : '';
+
+        document.getElementById('accent-swatches').innerHTML = ACCENTS.map(a => `
+          <button type="button" class="swatch-btn ${prefs.accent === a.hex ? 'active' : ''}" data-accent="${a.hex}" title="${a.name}">
+            <span class="swatch-dot" style="background:${a.hex};"></span>
+          </button>
+        `).join('');
+
+        updateStorageStats();
+        updateFirebaseButtons();
+        openModal('settings-backdrop');
+      }
+
+      function updateStorageStats() {
+        let totalKB = 0;
+        prints.forEach(p => {
+          totalKB += estimateDataUrlKB(p.photo1) + estimateDataUrlKB(p.photo2);
+        });
+        const mb = (totalKB / 1024).toFixed(2);
+        document.getElementById('storage-stats-text').textContent = `${prints.length} print${prints.length === 1 ? '' : 's'} stored locally • ~${mb} MB used by compressed photos`;
+      }
+
+      function setSyncStatus(state, label) {
+        syncState = state;
+        const pill = document.getElementById('sync-status-btn');
+        pill.dataset.state = state;
+        document.getElementById('sync-status-label').textContent = label;
+      }
+
+      function updateFirebaseButtons() {
+        const connected = Boolean(prefs.firebaseConfig && fbDb);
+        document.getElementById('fb-sync-btn').classList.toggle('hidden', !connected);
+        document.getElementById('fb-disconnect-btn').classList.toggle('hidden', !connected && !prefs.firebaseConfig);
+      }
+
+      // Tolerant Firebase config parser without eval()
+      function parseFirebaseConfigInput(raw) {
+        const text = raw.trim();
+        if (!text) return null;
+        try {
+          return JSON.parse(text);
+        } catch {}
+        const start = text.indexOf('{');
+        const end = text.lastIndexOf('}');
+        if (start === -1 || end === -1 || end <= start) return null;
+        let objStr = text.slice(start, end + 1);
+        objStr = objStr
+          .replace(/\/\/.*$/gm, '')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'([^']*)'/g, '"$1"')
+          .replace(/,\s*}/g, '}');
+        try {
+          const parsed = JSON.parse(objStr);
+          if (parsed && parsed.projectId && parsed.apiKey) return parsed;
+          return null;
+        } catch {
+          return null;
+        }
+      }
+
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) return resolve();
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error(`Failed to load ${src}`));
+          document.head.appendChild(s);
+        });
+      }
+
+      async function initFirebaseAndSync(config, collectionName, showMessages = true) {
+        if (!config || !config.apiKey || !config.projectId) {
+          if (showMessages) showToast('Config needs at least apiKey and projectId.');
+          return;
+        }
+        setSyncStatus('syncing', 'Syncing');
+        const statusEl = document.getElementById('fb-status-text');
+        if (statusEl) statusEl.textContent = 'Connecting...';
+
+        try {
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+
+          if (!fbApp) {
+            fbApp = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(config);
+          }
+          fbDb = window.firebase.firestore(fbApp);
+
+          const colRef = fbDb.collection(collectionName || 'flauto_prints');
+          const snap = await colRef.get();
+          const remoteMap = new Map();
+          snap.forEach(doc => {
+            remoteMap.set(doc.id, { ...doc.data(), id: doc.id });
+          });
+
+          const localMap = new Map(prints.map(p => [p.id, p]));
+          let pushed = 0;
+          let pulled = 0;
+
+          // Merge remote into local
+          for (const [id, remoteItem] of remoteMap.entries()) {
+            const localItem = localMap.get(id);
+            if (!localItem || (remoteItem.updatedAt || 0) > (localItem.updatedAt || 0)) {
+              await dbPut(remoteItem);
+              localMap.set(id, remoteItem);
+              pulled++;
+            }
+          }
+
+          // Push local-only / newer non-sample items
+          for (const [id, localItem] of localMap.entries()) {
+            if (localItem.sample) continue;
+            const remoteItem = remoteMap.get(id);
+            if (!remoteItem || (localItem.updatedAt || 0) > (remoteItem.updatedAt || 0)) {
+              await colRef.doc(id).set(localItem);
+              pushed++;
+            }
+          }
+
+          prints = [...localMap.values()];
+          renderGallery();
+          const totalCloud = remoteMap.size + pushed;
+          setSyncStatus('synced', 'Synced');
+          if (statusEl) statusEl.textContent = `Synced • ${totalCloud} in cloud`;
+          updateFirebaseButtons();
+          if (showMessages) showToast(`Synced! Pulled ${pulled}, pushed ${pushed}.`);
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('error', 'Sync err');
+          if (statusEl) statusEl.textContent = err.message || 'Connection failed (check Firestore rules)';
+          if (showMessages) showToast('Sync failed. Check config & Firestore rules.');
+        }
+      }
+
+      async function pushPrintToCloud(item) {
+        if (!fbDb || item.sample) return;
+        try {
+          setSyncStatus('syncing', 'Syncing');
+          await fbDb.collection(prefs.collectionName || 'flauto_prints').doc(item.id).set(item);
+          setSyncStatus('synced', 'Synced');
+        } catch (err) {
+          console.warn('Cloud push failed:', err);
+          setSyncStatus('error', 'Sync err');
+        }
+      }
+
+      async function deletePrintFromCloud(id) {
+        if (!fbDb) return;
+        try {
+          await fbDb.collection(prefs.collectionName || 'flauto_prints').doc(id).delete();
+        } catch (err) {
+          console.warn('Cloud delete failed:', err);
+        }
+      }
+
+      /* ===================================================================
+         UTILITIES
+      =================================================================== */
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+      function escapeAttr(str) { return escapeHtml(str); }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+        if (!document.querySelector('.modal-backdrop.open')) {
+          document.body.style.overflow = '';
+        }
+      }
+
+      function showToast(msg) {
+        const wrap = document.getElementById('toast-wrap');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2600);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard');
+        } catch {
+          showToast('Could not copy');
+        }
+        ta.remove();
+      }
+
+      async function removeSamplePrints() {
+        const samples = prints.filter(p => p.sample);
+        for (const s of samples) {
+          await dbDelete(s.id);
+        }
+        prints = prints.filter(p => !p.sample);
+        prefs.sampleBannerDismissed = true;
+        savePrefs();
+        renderGallery();
+        updateStorageStats();
+        showToast(`Removed ${samples.length} sample print${samples.length === 1 ? '' : 's'}.`);
+      }
+
+      /* ===================================================================
+         EVENT BINDING
+      =================================================================== */
+      function bindEvents() {
+        // Header actions
+        document.getElementById('theme-toggle-btn').onclick = () => {
+          prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+          savePrefs();
+          applyPrefsToUI();
+        };
+        document.getElementById('settings-open-btn').onclick = openSettings;
+        document.getElementById('sync-status-btn').onclick = openSettings;
+        document.getElementById('header-snap-btn').onclick = () => openEditor();
+        document.getElementById('fab-snap-btn').onclick = () => openEditor();
+
+        // Sample banner
+        document.getElementById('banner-remove-samples').onclick = removeSamplePrints;
+        document.getElementById('banner-dismiss').onclick = () => {
+          prefs.sampleBannerDismissed = true;
+          savePrefs();
+          document.getElementById('sample-banner').classList.add('hidden');
+        };
+
+        // Search & Sort
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        searchInput.addEventListener('input', () => {
+          searchQuery = searchInput.value;
+          searchClear.classList.toggle('hidden', !searchQuery);
+          renderGallery();
+        });
+        searchClear.onclick = () => {
+          searchQuery = '';
+          searchInput.value = '';
+          searchClear.classList.add('hidden');
+          renderGallery();
+        };
+        document.getElementById('sort-select').addEventListener('change', e => {
+          sortBy = e.target.value;
+          renderGallery();
+        });
+
+        // Filter strip
+        document.getElementById('filter-strip').addEventListener('click', e => {
+          const btn = e.target.closest('.filter-pill');
+          if (!btn) return;
+          activeFilter = btn.dataset.filter;
+          renderFilterStrip();
+          renderGallery();
+        });
+
+        // Gallery grid clicks (favorite or open detail)
+        document.getElementById('gallery-grid').addEventListener('click', async e => {
+          const favBtn = e.target.closest('[data-fav-id]');
+          if (favBtn) {
+            e.stopPropagation();
+            const id = favBtn.dataset.favId;
+            const item = prints.find(p => p.id === id);
+            if (!item) return;
+            item.favorite = !item.favorite;
+            item.updatedAt = Date.now();
+            await dbPut(item);
+            renderGallery();
+            pushPrintToCloud(item);
+            return;
+          }
+          const card = e.target.closest('.print-card');
+          if (card) openDetail(card.dataset.id);
+        });
+
+        // Editor modal controls
+        document.getElementById('editor-close-btn').onclick = () => closeModal('editor-backdrop');
+        document.getElementById('editor-cancel-btn').onclick = () => closeModal('editor-backdrop');
+        document.getElementById('editor-save-btn').onclick = savePrintFromEditor;
+
+        // Photo inputs + drag & drop
+        [1, 2].forEach(slot => {
+          document.getElementById(`photo${slot}-cam-btn`).onclick = () => document.getElementById(`photo${slot}-cam-input`).click();
+          document.getElementById(`photo${slot}-pick-btn`).onclick = () => document.getElementById(`photo${slot}-pick-input`).click();
+          document.getElementById(`photo${slot}-cam-input`).addEventListener('change', e => {
+            if (e.target.files[0]) handleImagePicked(e.target.files[0], slot);
+            e.target.value = '';
+          });
+          document.getElementById(`photo${slot}-pick-input`).addEventListener('change', e => {
+            if (e.target.files[0]) handleImagePicked(e.target.files[0], slot);
+            e.target.value = '';
+          });
+          document.getElementById(`photo${slot}-remove`).onclick = () => {
+            if (slot === 1) editorPhoto1 = '';
+            else editorPhoto2 = '';
+            updatePhotoPreviews();
+          };
+          const drop = document.getElementById(`photo${slot}-drop`);
+          drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
+          drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+          drop.addEventListener('drop', e => {
+            e.preventDefault();
+            drop.classList.remove('dragover');
+            const f = e.dataTransfer.files[0];
+            if (f) handleImagePicked(f, slot);
+          });
+        });
+
+        // Editor pickers
+        document.getElementById('material-chip-picker').addEventListener('click', e => {
+          const btn = e.target.closest('[data-mat]');
+          if (!btn) return;
+          editorMaterial = btn.dataset.mat;
+          renderEditorPickers();
+        });
+        document.getElementById('tweak-chip-picker').addEventListener('click', e => {
+          const btn = e.target.closest('[data-tweak]');
+          if (!btn) return;
+          const t = btn.dataset.tweak;
+          if (editorTweaks.has(t)) editorTweaks.delete(t);
+          else editorTweaks.add(t);
+          renderEditorPickers();
+        });
+        document.getElementById('custom-chip-add').onclick = () => {
+          const input = document.getElementById('custom-chip-input');
+          const val = input.value.trim();
+          if (!val) return;
+          if (!prefs.customChips) prefs.customChips = [];
+          if (!prefs.customChips.includes(val) && !DEFAULT_TWEAKS.includes(val)) {
+            prefs.customChips.push(val);
+            savePrefs();
+          }
+          editorTweaks.add(val);
+          input.value = '';
+          renderEditorPickers();
+        };
+        document.getElementById('rating-picker').addEventListener('click', e => {
+          const btn = e.target.closest('[data-rate]');
+          if (!btn) return;
+          const n = Number(btn.dataset.rate);
+          editorRating = editorRating === n ? 0 : n;
+          renderEditorPickers();
+        });
+        document.getElementById('field-fav-toggle').onclick = () => {
+          editorFavorite = !editorFavorite;
+          renderEditorPickers();
+        };
+        document.querySelectorAll('.quick-val-btn').forEach(btn => {
+          btn.onclick = () => {
+            document.getElementById('field-layer').value = btn.dataset.layer;
+          };
+        });
+
+        // Detail modal controls
+        document.getElementById('detail-close-btn').onclick = () => closeModal('detail-backdrop');
+        document.getElementById('detail-view-toggle').addEventListener('click', e => {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          const p = prints.find(item => item.id === activeDetailId);
+          if (!p) return;
+          setDetailSegActive(btn.dataset.view);
+          renderDetailStage(p);
+        });
+        document.getElementById('detail-link-copy').onclick = () => {
+          const p = prints.find(item => item.id === activeDetailId);
+          if (p && p.link) copyText(p.link);
+        };
+        document.getElementById('detail-fav-btn').onclick = async () => {
+          const p = prints.find(item => item.id === activeDetailId);
+          if (!p) return;
+          p.favorite = !p.favorite;
+          p.updatedAt = Date.now();
+          await dbPut(p);
+          const btn = document.getElementById('detail-fav-btn');
+          btn.textContent = p.favorite ? '★ Favorited' : '☆ Favorite';
+          btn.style.color = p.favorite ? 'var(--accent)' : '';
+          renderGallery();
+          pushPrintToCloud(p);
+        };
+        document.getElementById('detail-edit-btn').onclick = () => {
+          const p = prints.find(item => item.id === activeDetailId);
+          if (!p) return;
+          closeModal('detail-backdrop');
+          openEditor(p);
+        };
+        document.getElementById('detail-dup-btn').onclick = async () => {
+          const p = prints.find(item => item.id === activeDetailId);
+          if (!p) return;
+          const copy = {
+            ...p,
+            id: 'print_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            title: `${p.title} (Copy)`,
+            sample: false,
+            updatedAt: Date.now()
+          };
+          await dbPut(copy);
+          prints.unshift(copy);
+          renderGallery();
+          closeModal('detail-backdrop');
+          openEditor(copy);
+          showToast('Duplicated print — ready to edit.');
+        };
+        document.getElementById('detail-delete-btn').onclick = async () => {
+          const btn = document.getElementById('detail-delete-btn');
+          if (btn.dataset.confirm !== '1') {
+            btn.dataset.confirm = '1';
+            btn.textContent = 'Confirm Delete';
+            btn.className = 'btn btn-danger-solid btn-sm';
+            deleteConfirmTimer = setTimeout(resetDeleteConfirm, 3500);
+            return;
+          }
+          const id = activeDetailId;
+          await dbDelete(id);
+          prints = prints.filter(p => p.id !== id);
+          closeModal('detail-backdrop');
+          renderGallery();
+          showToast('Print deleted.');
+          deletePrintFromCloud(id);
+        };
+
+        // Settings modal controls
+        document.getElementById('settings-close-btn').onclick = () => closeModal('settings-backdrop');
+        document.getElementById('settings-save-btn').onclick = () => {
+          prefs.title = document.getElementById('set-app-title').value.trim() || 'Flauto Print Lab';
+          prefs.subtitle = document.getElementById('set-app-subtitle').value.trim() || 'Successful Prints & What Worked';
+          prefs.defaultPrinter = document.getElementById('set-default-printer').value.trim();
+          prefs.collectionName = document.getElementById('set-fb-collection').value.trim() || 'flauto_prints';
+          savePrefs();
+          applyPrefsToUI();
+          closeModal('settings-backdrop');
+          showToast('Settings saved.');
+        };
+        document.getElementById('accent-swatches').addEventListener('click', e => {
+          const btn = e.target.closest('[data-accent]');
+          if (!btn) return;
+          prefs.accent = btn.dataset.accent;
+          savePrefs();
+          applyPrefsToUI();
+          document.querySelectorAll('#accent-swatches .swatch-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+        document.getElementById('settings-remove-samples-btn').onclick = removeSamplePrints;
+
+        // Export / Import
+        document.getElementById('export-btn').onclick = () => {
+          const blob = new Blob([JSON.stringify({ app: 'Flauto Print Lab', version: 1, exportedAt: new Date().toISOString(), prints }, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `flauto-print-lab-backup-${todayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast('Backup exported.');
+        };
+        document.getElementById('import-btn').onclick = () => document.getElementById('import-file-input').click();
+        document.getElementById('import-file-input').addEventListener('change', async e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            const text = await f.text();
+            const parsed = JSON.parse(text);
+            const list = Array.isArray(parsed) ? parsed : (parsed.prints || []);
+            let count = 0;
+            for (const item of list) {
+              if (!item || !item.id || !item.title) continue;
+              await dbPut(item);
+              const idx = prints.findIndex(p => p.id === item.id);
+              if (idx >= 0) prints[idx] = item;
+              else prints.push(item);
+              count++;
+            }
+            renderGallery();
+            updateStorageStats();
+            showToast(`Imported ${count} print${count === 1 ? '' : 's'}.`);
+          } catch {
+            showToast('Invalid backup JSON file.');
+          }
+          e.target.value = '';
+        });
+
+        // Firebase controls
+        document.getElementById('fb-connect-btn').onclick = () => {
+          const raw = document.getElementById('set-fb-config').value;
+          const col = document.getElementById('set-fb-collection').value.trim() || 'flauto_prints';
+          const parsed = parseFirebaseConfigInput(raw);
+          if (!parsed) {
+            showToast('Could not parse Firebase config. Paste the JSON or console snippet.');
+            return;
+          }
+          prefs.firebaseConfig = parsed;
+          prefs.collectionName = col;
+          savePrefs();
+          initFirebaseAndSync(parsed, col, true);
+        };
+        document.getElementById('fb-sync-btn').onclick = () => {
+          if (prefs.firebaseConfig) initFirebaseAndSync(prefs.firebaseConfig, prefs.collectionName, true);
+        };
+        document.getElementById('fb-disconnect-btn').onclick = () => {
+          prefs.firebaseConfig = null;
+          fbDb = null;
+          savePrefs();
+          setSyncStatus('local', 'Local');
+          document.getElementById('fb-status-text').textContent = 'Disconnected';
+          updateFirebaseButtons();
+          showToast('Cloud sync disconnected.');
+        };
+
+        // Backdrop & Escape close
+        ['editor-backdrop', 'detail-backdrop', 'settings-backdrop'].forEach(id => {
+          document.getElementById(id).addEventListener('click', e => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            ['editor-backdrop', 'detail-backdrop', 'settings-backdrop'].forEach(closeModal);
+          }
+        });
+      }
+
+      /* ===================================================================
+         INIT
+      =================================================================== */
+      async function init() {
+        applyPrefsToUI();
+        renderFilterStrip();
+        bindEvents();
+
+        try {
+          db = await openDB();
+          prints = await dbGetAll();
+          if (prints.length === 0) {
+            const samples = getSamplePrints();
+            for (const s of samples) {
+              await dbPut(s);
+            }
+            prints = samples;
+          }
+        } catch (err) {
+          console.error('IndexedDB failed, falling back to memory samples', err);
+          prints = getSamplePrints();
+          showToast('Offline storage unavailable — running in memory.');
+        }
+
+        renderGallery();
+
+        if (prefs.firebaseConfig) {
+          initFirebaseAndSync(prefs.firebaseConfig, prefs.collectionName, false);
+        }
+      }
+
+      window.addEventListener('load', init);
+    })();
+  </script>
+</body>
+</html>
