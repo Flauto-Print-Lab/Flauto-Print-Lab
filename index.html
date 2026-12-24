@@ -1396,13 +1396,22 @@ service cloud.firestore {
         { name: 'Workshop Green', hex: '#22c55e', hover: '#4ade80', ink: '#08170e' }
       ];
 
-      const DEFAULT_PREFS = {
+       const DEFAULT_PREFS = {
         theme: 'dark',
         accent: '#f59e0b',
         subtitle: "Angelo's Print Gallery & Notes",
-        firebaseConfig: null,
+        firebaseConfig: {
+          apiKey: "AIzaSyDuX5QOsVCka5utbHqD-sTxICoA8X8DFBc",
+          authDomain: "flauto-print-lab.firebaseapp.com",
+          projectId: "flauto-print-lab",
+          storageBucket: "flauto-print-lab.firebasestorage.app",
+          messagingSenderId: "365011388944",
+          appId: "1:365011388944:web:c5dd7b3f72c45deb4e1895"
+        },
         collectionName: 'flauto_print_lab_prints'
       };
+
+
 
       /* ===================================================================
          STATE
@@ -1582,14 +1591,17 @@ service cloud.firestore {
       /* ===================================================================
          LOCAL STORAGE HELPERS
       =================================================================== */
-      function loadPrefs() {
+         function loadPrefs() {
         try {
           const raw = localStorage.getItem(PREFS_KEY);
-          return raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : { ...DEFAULT_PREFS };
+          const merged = raw ? { ...DEFAULT_PREFS, ...JSON.parse(raw) } : { ...DEFAULT_PREFS };
+          if (!merged.firebaseConfig) merged.firebaseConfig = DEFAULT_PREFS.firebaseConfig;
+          return merged;
         } catch {
           return { ...DEFAULT_PREFS };
         }
       }
+
       function savePrefs() {
         try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
       }
